@@ -98,6 +98,26 @@ class AnalyticsAPI {
 			NextDNSError.handle(error);
 		}
 	}
+	static async getBreakdown(dimension, profile, params = {}, series = false) {
+		const allowed = ['status', 'domains', 'reasons', 'devices', 'ips', 'protocols', 'ipVersions', 'encryption', 'queryTypes', 'dnssec', 'destinations'];
+		if (!allowed.includes(dimension) || (series && dimension === 'domains')) throw new Error('Invalid analytics breakdown.');
+		if (!profile || !/^[a-zA-Z0-9_-]+$/.test(profile)) throw new Error('Invalid profile ID.');
+		try {
+			const path = `${dimension}${series ? ':series' : ''}`;
+			const response = await superagent
+				.get(`https://api.nextdns.io/profiles/${profile}/analytics/${path}`)
+				.set('X-Api-Key', process.env.NEXTDNS_API_KEY)
+				.set('Accept', 'application/json')
+				.query(params)
+				.timeout({ response: 10000, deadline: 20000 });
+			const data = NextDNSError.validateResponse(response);
+			return { data, cursor: response.body?.meta?.pagination?.cursor ?? null, series: response.body?.meta?.series ?? null };
+		}
+		catch (error) {
+			NextDNSError.handle(error);
+		}
+	}
+
 }
 
 module.exports = AnalyticsAPI;
