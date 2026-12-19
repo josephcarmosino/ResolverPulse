@@ -57,15 +57,18 @@ module.exports = {
 				});
 			}
 
-			const domainList = domains
-				.slice(0, 20)
-				.map(
-					(domain, index) =>
-						`**${index + 1}.** \`${
-							domain.domain
-						}\`\n${domain.queries.toLocaleString()} queries`,
-				)
-				.join('\n\n');
+			const truncate = (value, limit) => value.length > limit ? `${value.slice(0, limit - 1)}…` : value;
+			const domainEntries = domains.slice(0, 20).map((domain, index) => `**${index + 1}.** \`${truncate(String(domain.domain), 240)}\`\n${truncate(String(domain.queries.toLocaleString()), 16)} queries`);
+			const domainFields = [];
+			for (const entry of domainEntries) {
+				const last = domainFields[domainFields.length - 1];
+				if (last && last.value.length + entry.length + 2 <= 1024) {
+					last.value += `\n\n${entry}`;
+				}
+				else {
+					domainFields.push({ name: 'Domains', value: entry, inline: false });
+				}
+			}
 
 			const statusName = status.charAt(0).toUpperCase() + status.slice(1);
 
@@ -74,11 +77,7 @@ module.exports = {
 				.setDescription('Domain statistics for the configured NextDNS profile.')
 				.setColor('White')
 				.addFields(
-					{
-						name: 'Domains',
-						value: domainList,
-						inline: false,
-					},
+					...domainFields,
 					{
 						name: 'Filter',
 						value: statusName,

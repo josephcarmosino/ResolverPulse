@@ -21,6 +21,7 @@ module.exports = {
    * @param {ChatInputCommandInteraction} interaction
    */
 	async execute(interaction) {
+		await interaction.reply({ content: 'Fetching NextDNS device statistics...', flags: MessageFlags.Ephemeral });
 		try {
 			const devices = await getDevices();
 
@@ -29,9 +30,8 @@ module.exports = {
 			}
 
 			if (devices.length === 0) {
-				return interaction.reply({
+				return interaction.editReply({
 					content: 'No device analytics were found.',
-					flags: MessageFlags.Ephemeral,
 				});
 			}
 
@@ -88,7 +88,8 @@ module.exports = {
 				time: 120000,
 			});
 
-			return pagination.send();
+			await pagination.send();
+			return interaction.deleteReply();
 		}
 		catch (err) {
 			return errorSend(
