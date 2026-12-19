@@ -22,7 +22,7 @@ module.exports = {
 			.addFields(
 				{
 					name: 'Version',
-					value: 'v0.1.0',
+					value: 'v0.2.0',
 					inline: true,
 				},
 				{
