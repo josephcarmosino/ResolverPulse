@@ -6,7 +6,7 @@ ResolverPulse is an open source, self-hosted Discord bot that integrates with th
 
 ## 📚 Documentation
 
-Full setup, command details, and deployment options will be available here after the documentation site is deployed:
+Full setup, command details, and deployment options are available here:
 
 👉 [docs.josephcarmosino.com/resolverpulse](https://docs.josephcarmosino.com/resolverpulse)
 
